@@ -94,6 +94,17 @@ class RssSensor(CoordinatorEntity, SensorEntity):
             if img_match:
                 image_url = img_match.group(1)
 
+        # 3. Regex fallback for IMG tags in content:encoded / full content
+        if not image_url:
+            for content in entry.get('content') or []:
+                if not isinstance(content, dict):
+                    continue
+                content_html = content.get('value') or ''
+                img_match = re.search(r'''<img[^>]+src=["']([^"']+)["']''', content_html)
+                if img_match:
+                    image_url = img_match.group(1)
+                    break
+
         # Fallback to the GitHub logo if no image found in article
         final_image_url = image_url if image_url else DEFAULT_ICON_URL
 
